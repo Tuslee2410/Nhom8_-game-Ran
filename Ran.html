@@ -2,1110 +2,601 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Snake Game Pro Ultimate</title>
+<title>Snake Ultra PRO</title>
+
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+body{
+    margin:0;
+    overflow:hidden;
+    background:#0f0f1a;
+    font-family:Segoe UI;
+    color:white;
 }
-
-body {
-    background: linear-gradient(135deg, #0a0a2a, #1a1a4a, #0a0a2a);
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    overflow-x: hidden;
-    color: #fff;
+#menu,#gameover{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:rgba(0,0,0,0.9);
+    padding:40px;
+    border-radius:20px;
+    text-align:center;
 }
-
-.app-container {
-    display: flex;
-    gap: 25px;
-    max-width: 1400px;
-    width: 100%;
+button,input,select{
+    padding:10px;
+    width:220px;
+    margin:10px;
+    border-radius:10px;
+    border:none;
 }
-
-.panel {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(15px);
-    border-radius: 20px;
-    padding: 25px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-    transition: transform 0.3s;
-    position: relative;
-    overflow: hidden;
+button{
+    background:linear-gradient(45deg,#ff512f,#dd2476);
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
 }
-
-.panel::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 5px;
-    background: linear-gradient(90deg, #00ffff, #ff00ff, #00ffff);
+#leaderboard{
+    position:fixed;
+    right:20px;
+    top:20px;
+    background:rgba(0,0,0,0.6);
+    padding:15px;
+    border-radius:15px;
+    width:220px;
+    font-size:14px;
 }
-
-.panel:hover {
-    transform: translateY(-5px);
+#minimap{
+    position:fixed;
+    left:20px;
+    bottom:20px;
+    background:rgba(0,0,0,0.6);
+    border-radius:10px;
 }
-
-.left-panel, .right-panel {
-    width: 280px;
-    display: flex;
-    flex-direction: column;
-}
-
-.center-panel {
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.game-title {
-    text-align: center;
-    margin-bottom: 25px;
-    position: relative;
-}
-
-.game-title h1 {
-    font-size: 2.5rem;
-    background: linear-gradient(45deg, #00ffff, #ff00ff);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    letter-spacing: 1px;
-}
-
-.player-input {
-    margin-bottom: 20px;
-}
-
-.player-input input {
-    width: 100%;
-    padding: 15px 20px;
-    background: rgba(0, 0, 0, 0.4);
-    border: 2px solid rgba(0, 255, 255, 0.3);
-    border-radius: 12px;
-    color: #fff;
-    font-size: 1.1rem;
-    transition: all 0.3s;
-}
-
-.player-input input:focus {
-    outline: none;
-    border-color: #00ffff;
-    box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
-}
-
-.controls {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    margin-bottom: 25px;
-}
-
-.btn {
-    padding: 16px;
-    border: none;
-    border-radius: 12px;
-    font-weight: bold;
-    font-size: 1.1rem;
-    cursor: pointer;
-    transition: all 0.3s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-}
-
-.start-btn {
-    background: linear-gradient(45deg, #00c6ff, #0072ff);
-    color: white;
-}
-
-.start-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(0, 114, 255, 0.6);
-}
-
-.pause-btn {
-    background: linear-gradient(45deg, #ff7e5f, #feb47b);
-    color: white;
-}
-
-.pause-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(255, 126, 95, 0.6);
-}
-
-.score-container {
-    background: rgba(0, 0, 0, 0.3);
-    border-radius: 15px;
-    padding: 20px;
-    text-align: center;
-    margin-bottom: 25px;
-    border: 1px solid rgba(0, 255, 255, 0.2);
-}
-
-.score-container h3 {
-    font-size: 1.3rem;
-    color: #00ffff;
-    margin-bottom: 10px;
-}
-
-.score-value {
-    font-size: 3.5rem;
-    font-weight: bold;
-    color: #00ff99;
-}
-
-.hud-container {
-    background: rgba(0, 0, 0, 0.3);
-    border-radius: 15px;
-    padding: 20px;
-    border: 1px solid rgba(255, 215, 0, 0.2);
-}
-
-.hud-container h4 {
-    font-size: 1.2rem;
-    color: #ffd700;
-    margin-bottom: 15px;
-    text-align: center;
-}
-
-.hud-item {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 10px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.hud-label {
-    color: rgba(255, 255, 255, 0.8);
-}
-
-.hud-value {
-    font-weight: bold;
-    color: #fff;
-}
-
-.game-canvas-container {
-    position: relative;
-    border-radius: 15px;
-    overflow: hidden;
-    box-shadow: 0 0 40px rgba(0, 255, 255, 0.3);
-}
-
-#game {
-    display: block;
-    background: #0a0a1a;
-}
-
-.ranking-container h3 {
-    font-size: 1.8rem;
-    margin-bottom: 20px;
-    text-align: center;
-    color: #ffd700;
-}
-
-.ranking-list {
-    list-style: none;
-    max-height: 400px;
-    overflow-y: auto;
-    padding-right: 10px;
-}
-
-.ranking-list::-webkit-scrollbar {
-    width: 8px;
-}
-
-.ranking-list::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 10px;
-}
-
-.ranking-list::-webkit-scrollbar-thumb {
-    background: linear-gradient(45deg, #00ffff, #ff00ff);
-    border-radius: 10px;
-}
-
-.ranking-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 15px;
-    margin-bottom: 12px;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 12px;
-    border-left: 4px solid;
-}
-
-.ranking-item:nth-child(1) {
-    border-left-color: #ffd700;
-    background: rgba(255, 215, 0, 0.1);
-}
-
-.ranking-item:nth-child(2) {
-    border-left-color: #c0c0c0;
-    background: rgba(192, 192, 192, 0.1);
-}
-
-.ranking-item:nth-child(3) {
-    border-left-color: #cd7f32;
-    background: rgba(205, 127, 50, 0.1);
-}
-
-.ranking-name {
-    font-weight: bold;
-    color: #fff;
-}
-
-.ranking-score {
-    font-weight: bold;
-    color: #00ff99;
-    font-size: 1.2rem;
-}
-
-.ranking-position {
-    font-weight: bold;
-    color: #00ffff;
-    width: 30px;
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0, 255, 255, 0.1);
-    border-radius: 50%;
-}
-
-.power-up-info {
-    margin-top: 25px;
-    padding-top: 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.power-up-info h4 {
-    font-size: 1.2rem;
-    color: #ff00ff;
-    margin-bottom: 15px;
-    text-align: center;
-}
-
-.power-up-item {
-    display: flex;
-    align-items: center;
-    margin-bottom: 12px;
-    padding: 8px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.05);
-}
-
-.power-up-icon {
-    width: 30px;
-    height: 30px;
-    border-radius: 6px;
-    margin-right: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-}
-
-.normal-food { background: #ff4757; }
-.attract-food { background: #00a8ff; }
-.shield-food { background: #2ecc71; }
-
-.power-up-text {
-    color: rgba(255, 255, 255, 0.9);
-    font-size: 0.9rem;
-}
-
-.game-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: rgba(0, 0, 0, 0.8);
-    z-index: 10;
-    border-radius: 15px;
-    opacity: 0;
-    visibility: hidden;
-    transition: all 0.3s;
-}
-
-.game-overlay.active {
-    opacity: 1;
-    visibility: visible;
-}
-
-.pause-text {
-    font-size: 4rem;
-    font-weight: bold;
-    color: #ff7e5f;
-    animation: pulse 1.5s infinite;
-}
-
-@keyframes pulse {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.05); }
-    100% { transform: scale(1); }
-}
-
-.mobile-controls {
-    display: none;
-    margin-top: 20px;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(2, 1fr);
-    gap: 10px;
-}
-
-.mobile-btn {
-    padding: 20px;
-    background: rgba(0, 255, 255, 0.2);
-    border: 2px solid rgba(0, 255, 255, 0.5);
-    border-radius: 15px;
-    color: white;
-    font-size: 1.5rem;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
-    user-select: none;
-}
-
-.mobile-btn:active {
-    background: rgba(0, 255, 255, 0.4);
-}
-
-.up-btn { grid-column: 2; grid-row: 1; }
-.left-btn { grid-column: 1; grid-row: 2; }
-.down-btn { grid-column: 2; grid-row: 2; }
-.right-btn { grid-column: 3; grid-row: 2; }
-
-@media (max-width: 1200px) {
-    .app-container {
-        flex-direction: column;
-        align-items: center;
-    }
-    
-    .left-panel, .right-panel {
-        width: 100%;
-        max-width: 600px;
-    }
-    
-    .center-panel {
-        order: -1;
-        margin-bottom: 25px;
-    }
-    
-    .mobile-controls {
-        display: grid;
-    }
-}
-
-@media (max-width: 768px) {
-    .game-title h1 {
-        font-size: 2rem;
-    }
-    
-    .score-value {
-        font-size: 2.5rem;
-    }
-    
-    .btn {
-        padding: 14px;
-        font-size: 1rem;
-    }
-}
+canvas{display:block;}
 </style>
 </head>
 <body>
-<div class="app-container">
-    <!-- Panel trái: Thông tin người chơi và điều khiển -->
-    <div class="panel left-panel">
-        <div class="game-title">
-            <h1>SNAKE GAME NHOM 8</h1>
-        </div>
-        
-        <div class="player-input">
-            <input type="text" id="playerName" placeholder="Nhập tên người chơi...">
-        </div>
-        
-        <div class="controls">
-            <button class="btn start-btn" id="startBtn">
-                <span>▶️</span> BẮT ĐẦU
-            </button>
-            <button class="btn pause-btn" id="pauseBtn">
-                <span>⏸️</span> TẠM DỪNG
-            </button>
-        </div>
-        
-        <div class="score-container">
-            <h3>ĐIỂM SỐ</h3>
-            <div class="score-value" id="score">0</div>
-        </div>
-        
-        <div class="hud-container">
-            <h4>TRẠNG THÁI</h4>
-            <div class="hud-item">
-                <span class="hud-label">Độ dài rắn:</span>
-                <span class="hud-value" id="snakeLength">6</span>
-            </div>
-            <div class="hud-item">
-                <span class="hud-label">Tốc độ:</span>
-                <span class="hud-value" id="speed">100</span>
-            </div>
-            <div class="hud-item">
-                <span class="hud-label">Hiệu ứng:</span>
-                <span class="hud-value" id="hud">Không có</span>
-            </div>
-        </div>
-        
-        <div class="mobile-controls">
-            <div class="mobile-btn up-btn" id="upBtn">↑</div>
-            <div class="mobile-btn left-btn" id="leftBtn">←</div>
-            <div class="mobile-btn down-btn" id="downBtn">↓</div>
-            <div class="mobile-btn right-btn" id="rightBtn">→</div>
-        </div>
-    </div>
-    
-    <!-- Panel giữa: Khu vực chơi game -->
-    <div class="panel center-panel">
-        <div class="game-canvas-container">
-            <canvas id="game" width="680" height="680"></canvas>
-            <div class="game-overlay" id="pauseOverlay">
-                <div class="pause-text">⏸ PAUSED</div>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Panel phải: Bảng xếp hạng -->
-    <div class="panel right-panel">
-        <div class="ranking-container">
-            <h3>BẢNG XẾP HẠNG</h3>
-            <ol class="ranking-list" id="rankList">
-                <!-- Danh sách xếp hạng sẽ được thêm bằng JavaScript -->
-            </ol>
-        </div>
-        
-        <div class="power-up-info">
-            <h4>LOẠI MỒI & HIỆU ỨNG</h4>
-            <div class="power-up-item">
-                <div class="power-up-icon normal-food">●</div>
-                <div class="power-up-text">Mồi thường: +10 điểm</div>
-            </div>
-            <div class="power-up-item">
-                <div class="power-up-icon attract-food">◼</div>
-                <div class="power-up-text">Mồi hút: +50 điểm, hút mồi 10s</div>
-            </div>
-            <div class="power-up-item">
-                <div class="power-up-icon shield-food">▲</div>
-                <div class="power-up-text">Mồi bảo vệ: +30 điểm, chống cắn</div>
-            </div>
-        </div>
-    </div>
+
+<div id="menu">
+<h2>🐍 Snake Ultra PRO</h2>
+<input id="name" placeholder="Player"><br>
+<select id="difficulty">
+<option value="easy">Easy</option>
+<option value="medium" selected>Medium</option>
+<option value="hard">Hard</option>
+</select><br>
+<button onclick="startGame()">BẮT ĐẦU</button>
 </div>
 
+<div id="gameover" style="display:none">
+<h2>💀 GAME OVER</h2>
+<p id="finalScore"></p>
+<button onclick="location.reload()">Chơi lại</button>
+</div>
+
+<div id="leaderboard" style="display:none"></div>
+<canvas id="minimap" width="200" height="200"></canvas>
+<canvas id="game"></canvas>
+
 <script>
-/* ================= CẤU HÌNH ================= */
-const VIEW_SIZE = 34;
-const WORLD_SIZE = 200;
-const UNIT = 20;
-const FOOD_COUNT = 200;
-const INITIAL_SPEED = 100;
 
-/* ================= BIẾN ================= */
-let canv, ctx;
-let snake = [], snake_length;
-let head_x, head_y;
-let dx, dy;
-let foods = [];
-let score = 0, speed = INITIAL_SPEED;
-let gameInterval;
-let paused = false;
-let camX = 0, camY = 0;
-let rankings = JSON.parse(localStorage.getItem("rankings")) || [];
+const WORLD=3000;
+const MAX_FOOD=200;
 
-/* Hiệu ứng */
-let attractTime = 0;
-let shieldTime = 0;
-let suctionRadius = 0;
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
 
-/* ================= KHỞI TẠO ================= */
-window.onload = () => {
-    canv = document.getElementById("game");
-    ctx = canv.getContext("2d");
-    
-    // Sự kiện bàn phím
-    document.addEventListener("keydown", control);
-    
-    // Nút điều khiển
-    document.getElementById("startBtn").addEventListener("click", startGame);
-    document.getElementById("pauseBtn").addEventListener("click", togglePause);
-    
-    // Điều khiển di động
-    document.getElementById("upBtn").addEventListener("click", () => moveSnake(0, -1));
-    document.getElementById("downBtn").addEventListener("click", () => moveSnake(0, 1));
-    document.getElementById("leftBtn").addEventListener("click", () => moveSnake(-1, 0));
-    document.getElementById("rightBtn").addEventListener("click", () => moveSnake(1, 0));
-    
-    updateRank();
-    
-    // Vẽ màn hình chào mừng
-    drawWelcomeScreen();
-};
+const mini=document.getElementById("minimap");
+const mctx=mini.getContext("2d");
 
-/* ================= VẼ MÀN HÌNH CHÀO MỪNG ================= */
-function drawWelcomeScreen() {
-    ctx.fillStyle = "#0a0a1a";
-    ctx.fillRect(0, 0, canv.width, canv.height);
-    
-    // Tiêu đề
-    ctx.fillStyle = "#00ffff";
-    ctx.font = "bold 60px Arial";
-    ctx.textAlign = "center";
-    ctx.fillText("SNAKE GAME", canv.width/2, 150);
-    
-    // Hướng dẫn
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "20px Arial";
-    ctx.fillText("Nhập tên và nhấn BẮT ĐẦU để chơi", canv.width/2, 250);
-    ctx.fillText("Điều khiển: W A S D hoặc phím mũi tên", canv.width/2, 320);
-    ctx.fillText("Tạm dừng: Phím Space", canv.width/2, 360);
-    
-    // Tác giả
-    ctx.fillStyle = "#ffd700";
-    ctx.font = "16px Arial";
-    ctx.fillText("Snake Game Pro Ultimate", canv.width/2, 450);
-}
+let snakes=[];
+let foods=[];
+let walls=[];
+let player=null;
+let camera={x:0,y:0};
+let boosting=false;
 
-/* ================= START GAME ================= */
-function startGame() {
-    const playerName = document.getElementById("playerName").value.trim();
-    if (!playerName) {
-        alert("Vui lòng nhập tên người chơi!");
-        document.getElementById("playerName").focus();
+let botSpeed=120;
+let playerSpeed=120;
+
+/* ================= WALL ================= */
+
+function generateWalls(level){
+
+    walls=[];
+
+    // EASY: Không có vật cản
+    if(level==="easy"){
         return;
     }
-    
-    resetGame();
-    clearInterval(gameInterval);
-    gameInterval = setInterval(gameLoop, speed);
-    document.getElementById("pauseOverlay").classList.remove("active");
-}
 
-/* ================= RESET GAME ================= */
-function resetGame() {
-    snake = [];
-    snake_length = 6;
-    dx = 1; dy = 0;
-    score = 0;
-    head_x = WORLD_SIZE / 2;
-    head_y = WORLD_SIZE / 2;
-    foods = [];
-    
-    // Tạo mồi
-    for (let i = 0; i < FOOD_COUNT; i++) foods.push(spawnFood());
-    foods.push(spawnFood("attract"));
-    foods.push(spawnFood("shield"));
-    
-    paused = false;
-    speed = INITIAL_SPEED;
-    
-    // Tạo rắn ban đầu
-    for (let i = snake_length - 1; i >= 0; i--) {
-        snake.push({ x: head_x - i, y: head_y });
+    // MEDIUM: Vừa phải
+    if(level==="medium"){
+        for(let i=0;i<25;i++){
+            walls.push({
+                x:Math.random()*WORLD,
+                y:Math.random()*WORLD,
+                w:60+Math.random()*80,
+                h:20+Math.random()*40
+            });
+        }
     }
-    
-    // Cập nhật giao diện
-    document.getElementById("score").textContent = "0";
-    document.getElementById("snakeLength").textContent = snake_length;
-    document.getElementById("speed").textContent = speed;
-    document.getElementById("hud").textContent = "Không có";
-    
-    attractTime = 0;
-    shieldTime = 0;
-    suctionRadius = 0;
+
+    // HARD: Nhiều vật cản hơn
+    if(level==="hard"){
+        for(let i=0;i<60;i++){
+            walls.push({
+                x:Math.random()*WORLD,
+                y:Math.random()*WORLD,
+                w:50+Math.random()*70,
+                h:20+Math.random()*40
+            });
+        }
+    }
 }
 
-/* ================= ĐIỀU KHIỂN ================= */
-function control(e) {
-    const key = e.key.toLowerCase();
-    
-    // Phím space để tạm dừng
-    if (key === " ") {
-        togglePause();
+/* ================= SNAKE ================= */
+class Snake{
+constructor(name,x,y,color,isBot=false){
+    this.name=name;
+    this.x=x;
+    this.y=y;
+    this.angle=0;
+    this.baseSpeed=isBot?botSpeed:playerSpeed;
+    this.speed=this.baseSpeed;
+    this.maxLength=50;
+    this.body=[];
+    this.color=color;
+    this.isBot=isBot;
+    this.alive=true;
+
+	this.magnet = 0;
+	this.shield = 0;   // thời gian khiên
+	this.ghost = 0;    // thời gian xuyên tường
+
+}
+
+update(dt){
+    if(!this.alive) return;
+	if(this.shield > 0) this.shield -= dt;
+	if(this.ghost > 0) this.ghost -= dt;
+
+    if(this.isBot) this.botAI();
+
+    // 🧲 Magnet effect
+if(this.magnet>0){
+    this.magnet-=dt;
+
+    foods.forEach(f=>{
+        let dx=this.x-f.x;
+        let dy=this.y-f.y;
+        let dist=Math.sqrt(dx*dx+dy*dy);
+
+        if(dist<200){ // bán kính hút
+            f.x+=dx*5*dt;
+            f.y+=dy*5*dt;
+        }
+    });
+}
+
+    if(this===player && boosting && this.maxLength>30){
+        this.speed=220;
+        this.maxLength-=20*dt;
+    }
+
+    this.x+=Math.cos(this.angle)*this.speed*dt;
+    this.y+=Math.sin(this.angle)*this.speed*dt;
+
+    this.body.push({x:this.x,y:this.y});
+    while(this.body.length>this.maxLength)
+        this.body.shift();
+
+    this.checkFood();
+    this.checkCollision();
+    this.checkWallCollision();
+    this.checkBorder();
+}
+
+checkBorder(){
+
+    const radius = 10; // bán kính đầu rắn
+
+    if(this.ghost > 0){
+        // Xuyên tường
+        if(this.x < -radius) this.x = WORLD + radius;
+        if(this.x > WORLD + radius) this.x = -radius;
+        if(this.y < -radius) this.y = WORLD + radius;
+        if(this.y > WORLD + radius) this.y = -radius;
         return;
     }
-    
-    // Điều khiển rắn
-    if ((key === "a" || key === "arrowleft") && dx !== 1) {
-        dx = -1; dy = 0;
-    }
-    if ((key === "d" || key === "arrowright") && dx !== -1) {
-        dx = 1; dy = 0;
-    }
-    if ((key === "w" || key === "arrowup") && dy !== 1) {
-        dx = 0; dy = -1;
-    }
-    if ((key === "s" || key === "arrowdown") && dy !== -1) {
-        dx = 0; dy = 1;
-    }
-}
 
-/* ================= ĐIỀU KHIỂN DI ĐỘNG ================= */
-function moveSnake(newDx, newDy) {
-    if ((newDx === -1 && dx !== 1) || (newDx === 1 && dx !== -1)) {
-        dx = newDx; dy = 0;
-    }
-    if ((newDy === -1 && dy !== 1) || (newDy === 1 && dy !== -1)) {
-        dx = 0; dy = newDy;
-    }
-}
-
-/* ================= TẠM DỪNG ================= */
-function togglePause() {
-    paused = !paused;
-    document.getElementById("pauseOverlay").classList.toggle("active");
-    
-    if (paused) {
-        clearInterval(gameInterval);
-    } else {
-        gameInterval = setInterval(gameLoop, speed);
-    }
-}
-
-/* ================= GAME LOOP ================= */
-function gameLoop() {
-    if (paused) return;
-    
-    // Di chuyển đầu rắn
-    head_x += dx;
-    head_y += dy;
-    
-    // Cập nhật camera
-    camX = head_x - VIEW_SIZE / 2;
-    camY = head_y - VIEW_SIZE / 2;
-    
-    // Kiểm tra va chạm tường
-    if (head_x < 0 || head_y < 0 || head_x >= WORLD_SIZE || head_y >= WORLD_SIZE) {
-        return gameOver();
-    }
-    
-    // Thêm phần đầu mới
-    snake.push({ x: head_x, y: head_y });
-    
-    // Kiểm tra ăn mồi
-    foods.forEach(f => {
-        if (f.x === head_x && f.y === head_y) {
-            if (f.type === "normal") {
-                score += 10;
-                snake_length++;
-                Object.assign(f, spawnFood());
-            } else if (f.type === "attract") {
-                score += 50;
-                snake_length += 3;
-                attractTime = 300; // 10 giây (300 frames)
-                suctionRadius = 8; // Bán kính hút vừa phải
-                Object.assign(f, spawnFood("attract"));
-            } else if (f.type === "shield") {
-                score += 30;
-                snake_length += 2;
-                shieldTime = 300;
-                Object.assign(f, spawnFood("shield"));
-            }
-            
-            // Tăng tốc độ theo điểm
-            if (score % 100 === 0 && speed > 40) {
-                speed -= 5;
-                clearInterval(gameInterval);
-                gameInterval = setInterval(gameLoop, speed);
-            }
+    // Tính cả bán kính
+    if(
+        this.x - radius < 0 ||
+        this.x + radius > WORLD ||
+        this.y - radius < 0 ||
+        this.y + radius > WORLD
+    ){
+        if(this.shield > 0){
+            this.shield = 0;
+        }else{
+            this.die();
         }
-    });
-    
-    // HIỆU ỨNG HÚT MỒI
-    if (attractTime > 0) {
-        attractTime--;
-        suctionRadius = 8 + (attractTime / 50); // Bán kính giảm dần
-        
-        // Di chuyển mồi về phía rắn
-        foods.forEach(f => {
-            if (f.type === "normal") {
-                const distX = head_x - f.x;
-                const distY = head_y - f.y;
-                const distance = Math.sqrt(distX * distX + distY * distY);
-                
-                if (distance < suctionRadius && distance > 1) {
-                    // Tính toán lực hút
-                    const suctionStrength = 0.15 * (1 - distance / suctionRadius);
-                    
-                    // Di chuyển mồi về phía rắn
-                    f.x += distX * suctionStrength;
-                    f.y += distY * suctionStrength;
-                    
-                    // Làm tròn tọa độ
-                    f.x = Math.round(f.x * 10) / 10;
-                    f.y = Math.round(f.y * 10) / 10;
-                    
-                    // Kiểm tra nếu mồi đến đủ gần để ăn
-                    if (Math.abs(head_x - f.x) < 0.3 && Math.abs(head_y - f.y) < 0.3) {
-                        score += 10;
-                        snake_length++;
-                        Object.assign(f, spawnFood());
-                    }
-                }
-            }
-        });
-    } else {
-        suctionRadius = 0;
     }
-    
-    // Kiểm tra cắn thân
-    for (let i = 0; i < snake.length - 1; i++) {
-        if (snake[i].x === head_x && snake[i].y === head_y) {
-            if (shieldTime > 0) {
-                shieldTime -= 10;
-            } else {
-                return gameOver();
+}
+
+checkWallCollision(){
+    for(let w of walls){
+        if(this.x>w.x && this.x<w.x+w.w &&
+           this.y>w.y && this.y<w.y+w.h){
+
+            if(this.shield > 0){
+                this.shield = 0; // mất khiên
+                return;
+            }else{
+                this.die();
             }
         }
     }
-    
-    // Giảm shieldTime
-    if (shieldTime > 0) shieldTime--;
-    
-    // Xóa phần đuôi nếu dài hơn độ dài hiện tại
-    while (snake.length > snake_length) snake.shift();
-    
-    // Vẽ game
-    drawGame();
-    
-    // Cập nhật HUD
-    updateHUD();
 }
 
-/* ================= TẠO MỒI ================= */
-function spawnFood(type = "normal") {
-    return {
-        x: Math.floor(Math.random() * WORLD_SIZE),
-        y: Math.floor(Math.random() * WORLD_SIZE),
-        type: type
-    };
-}
+die(){
+    if(!this.alive) return;
+    this.alive=false;
 
-/* ================= VẼ GAME ================= */
-function drawGame() {
-    // Xóa canvas
-    ctx.fillStyle = "#0a0a1a";
-    ctx.fillRect(0, 0, canv.width, canv.height);
-    
-    // Vẽ lưới
-    drawGrid();
-    
-    // Vẽ biên giới thế giới
-    const mapLeft = -camX * UNIT;
-    const mapTop = -camY * UNIT;
-    const mapWidth = WORLD_SIZE * UNIT;
-    const mapHeight = WORLD_SIZE * UNIT;
-    
-    ctx.strokeStyle = "#ff0033";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(mapLeft, mapTop, mapWidth, mapHeight);
-    
-    // Vẽ vùng hút nếu đang active
-    if (attractTime > 0) {
-        const centerX = (head_x - camX) * UNIT + UNIT / 2;
-        const centerY = (head_y - camY) * UNIT + UNIT / 2;
-        const radius = suctionRadius * UNIT;
-        
-        // Vẽ vòng tròn hút đơn giản
-        ctx.beginPath();
-        ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(0, 150, 255, 0.2)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-    }
-    
-    // Vẽ mồi
-    foods.forEach(f => drawFood(f));
-    
-    // Vẽ rắn
-    snake.forEach((segment, index) => {
-        const sx = (segment.x - camX) * UNIT;
-        const sy = (segment.y - camY) * UNIT;
-        
-        // Chỉ vẽ nếu trong viewport
-        if (sx < -UNIT || sy < -UNIT || sx > canv.width + UNIT || sy > canv.height + UNIT) return;
-        
-        // Đầu rắn
-        if (index === snake.length - 1) {
-            ctx.fillStyle = "#ffd700";
-            ctx.fillRect(sx, sy, UNIT - 2, UNIT - 2);
-            
-            // Mắt rắn
-            ctx.fillStyle = "#000";
-            const eyeSize = UNIT / 5;
-            const eyeX = dx === 1 ? sx + UNIT - eyeSize - 2 : dx === -1 ? sx + 2 : sx + UNIT/2 - eyeSize/2;
-            const eyeY = dy === 1 ? sy + UNIT - eyeSize - 2 : dy === -1 ? sy + 2 : sy + UNIT/2 - eyeSize/2;
-            ctx.fillRect(eyeX, eyeY, eyeSize, eyeSize);
-        } 
-        // Thân rắn
-        else {
-            ctx.fillStyle = index % 2 === 0 ? "#00ccaa" : "#0099cc";
-            ctx.fillRect(sx, sy, UNIT - 2, UNIT - 2);
+    if(this.isBot){
+        for(let i=0;i<this.body.length;i+=3){
+            let p=this.body[i];
+            foods.push({
+                x:p.x,
+                y:p.y,
+                type:"normal",
+                size:6,
+                color:"gold"
+            });
         }
-    });
-    
-    // Hiệu ứng shield
-    if (shieldTime > 0) {
-        const head = snake[snake.length - 1];
-        const sx = (head.x - camX) * UNIT;
-        const sy = (head.y - camY) * UNIT;
-        
-        ctx.strokeStyle = "#00ff00";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(sx + UNIT/2, sy + UNIT/2, UNIT, 0, Math.PI * 2);
-        ctx.stroke();
+    }
+
+    if(this===player){
+        document.getElementById("gameover").style.display="block";
+        document.getElementById("finalScore").innerText=
+        "Điểm: "+Math.floor(this.maxLength);
+        saveHighScore(this.maxLength);
     }
 }
 
-/* ================= VẼ LƯỚI ================= */
-function drawGrid() {
-    const startX = Math.floor(camX / 10) * 10;
-    const startY = Math.floor(camY / 10) * 10;
-    
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
-    ctx.lineWidth = 1;
-    
-    // Vẽ đường dọc
-    for (let x = startX; x < startX + VIEW_SIZE + 10; x += 10) {
-        const screenX = (x - camX) * UNIT;
-        ctx.beginPath();
-        ctx.moveTo(screenX, 0);
-        ctx.lineTo(screenX, canv.height);
-        ctx.stroke();
-    }
-    
-    // Vẽ đường ngang
-    for (let y = startY; y < startY + VIEW_SIZE + 10; y += 10) {
-        const screenY = (y - camY) * UNIT;
-        ctx.beginPath();
-        ctx.moveTo(0, screenY);
-        ctx.lineTo(canv.width, screenY);
-        ctx.stroke();
-    }
+checkFood(){
+    for(let i=foods.length-1;i>=0;i--){
+        let f=foods[i];
+        let dx=this.x-f.x;
+        let dy=this.y-f.y;
+        if(dx*dx+dy*dy < (f.size+10)*(f.size+10)){
+            if(f.type==="normal") this.maxLength+=5;
+            if(f.type==="mega") this.maxLength+=25;
+            if(f.type==="magnet"){
+   				 this.magnet=5; // hút trong 5 giây
+			}
+			if(f.type==="shield"){
+    this.shield = 6; // 6 giây khiên
 }
 
-/* ================= VẼ MỒI ================= */
-function drawFood(f) {
-    const sx = (f.x - camX) * UNIT;
-    const sy = (f.y - camY) * UNIT;
-    const cx = sx + UNIT / 2;
-    const cy = sy + UNIT / 2;
-    
-    // Chỉ vẽ nếu trong viewport
-    if (sx < -UNIT || sy < -UNIT || sx > canv.width + UNIT || sy > canv.height + UNIT) return;
-    
-    if (f.type === "normal") {
-        // Hiệu ứng bị hút - chỉ rung nhẹ khi rất gần
-        if (attractTime > 0) {
-            const distX = head_x - (f.x + 0.5);
-            const distY = head_y - (f.y + 0.5);
-            const distance = Math.sqrt(distX * distX + distY * distY);
-            
-            // Chỉ rung khi ở khoảng cách rất gần
-            if (distance < 3) {
-                // Rung nhẹ hơn
-                const shakeX = Math.sin(Date.now() / 30 + f.x) * 1;
-                const shakeY = Math.cos(Date.now() / 30 + f.y) * 1;
-                
-                ctx.save();
-                ctx.translate(shakeX, shakeY);
-            }
-        }
-        
-        // Mồi thường: hình tròn đỏ đơn giản
-        ctx.fillStyle = "#ff4757";
-        ctx.beginPath();
-        ctx.arc(cx, cy, UNIT/2 - 1, 0, Math.PI * 2);
-        ctx.fill();
-        
-        // Hiệu ứng ánh sáng đơn giản
-        ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
-        ctx.beginPath();
-        ctx.arc(cx - UNIT/6, cy - UNIT/6, UNIT/8, 0, Math.PI * 2);
-        ctx.fill();
-        
-        // Vẽ đường kết nối khi mồi bị hút (chỉ khi rất gần)
-        if (attractTime > 0) {
-            const distX = head_x - (f.x + 0.5);
-            const distY = head_y - (f.y + 0.5);
-            const distance = Math.sqrt(distX * distX + distY * distY);
-            
-            // Chỉ vẽ đường kết nối khi khoảng cách < 5
-            if (distance < 5) {
-                // Khôi phục transform nếu đã save
-                if (distance < 3) {
-                    ctx.restore();
-                }
-                
-                // Vẽ đường kết nối mờ và mỏng
-                const headScreenX = (head_x - camX) * UNIT + UNIT/2;
-                const headScreenY = (head_y - camY) * UNIT + UNIT/2;
-                
-                ctx.strokeStyle = `rgba(100, 200, 255, ${0.2 * (1 - distance/5)})`;
-                ctx.lineWidth = 0.5;
-                ctx.setLineDash([3, 3]);
-                ctx.beginPath();
-                ctx.moveTo(cx, cy);
-                ctx.lineTo(headScreenX, headScreenY);
-                ctx.stroke();
-                ctx.setLineDash([]);
-            } else if (distance < 3) {
-                // Nếu đã save mà không vẽ đường kết nối thì restore
-                ctx.restore();
-            }
-        }
-    } 
-    else if (f.type === "attract") {
-        // Mồi hút: hình vuông xanh với hiệu ứng xoay đơn giản
-        const time = Date.now() / 1500;
-        const rotation = time % (Math.PI * 2);
-        
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(rotation);
-        
-        // Gradient đơn giản hơn
-        ctx.fillStyle = "#00a8ff";
-        ctx.fillRect(-UNIT/2 + 1, -UNIT/2 + 1, UNIT - 2, UNIT - 2);
-        
-        // Viền trắng mỏng
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(-UNIT/2 + 3, -UNIT/2 + 3, UNIT - 6, UNIT - 6);
-        
-        ctx.restore();
-        
-        // Thêm hiệu ứng nhấp nháy nhẹ
-        if (Math.sin(Date.now() / 500) > 0) {
-            ctx.fillStyle = "rgba(255, 255, 255, 0.3)";
-            ctx.beginPath();
-            ctx.arc(cx, cy, UNIT/4, 0, Math.PI * 2);
-            ctx.fill();
-        }
-    } 
-    else if (f.type === "shield") {
-        // Mồi bảo vệ: hình tam giác xanh lá đơn giản
-        ctx.fillStyle = "#2ecc71";
-        ctx.beginPath();
-        ctx.moveTo(cx, sy + 2);
-        ctx.lineTo(sx + 2, sy + UNIT - 2);
-        ctx.lineTo(sx + UNIT - 2, sy + UNIT - 2);
-        ctx.closePath();
-        ctx.fill();
-        
-        // Viền trắng mỏng
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        
-        // Hiệu ứng nhấp nháy nhẹ
-        if (Math.sin(Date.now() / 600) > 0) {
-            ctx.fillStyle = "rgba(255, 255, 255, 0.2)";
-            ctx.beginPath();
-            ctx.moveTo(cx, sy + 4);
-            ctx.lineTo(sx + 4, sy + UNIT - 4);
-            ctx.lineTo(sx + UNIT - 4, sy + UNIT - 4);
-            ctx.closePath();
-            ctx.fill();
+if(f.type==="ghost"){
+    this.ghost = 6; // 6 giây xuyên tường
+}
+
+if(f.type==="lucky"){
+    let r = Math.random();
+
+    if(r < 0.25){
+        this.maxLength += 40;
+    }
+    else if(r < 0.5){
+this.speed = this.baseSpeed + 60;
+setTimeout(()=>{
+    this.speed = this.baseSpeed;
+},3000);
+    }
+    else if(r < 0.75){
+        this.shield = 6;
+    }
+    else{
+        this.maxLength -= 30;
+        if(this.maxLength < 30) this.maxLength = 30;
+    }
+}
+            foods.splice(i,1);
         }
     }
 }
 
-/* ================= CẬP NHẬT HUD ================= */
-function updateHUD() {
-    document.getElementById("score").textContent = score;
-    document.getElementById("snakeLength").textContent = snake_length;
-    document.getElementById("speed").textContent = speed;
-    
-    let hudText = "Không có";
-    if (attractTime > 0 && shieldTime > 0) {
-        hudText = `Hút: ${Math.ceil(attractTime/30)}s | Bảo vệ: ${Math.ceil(shieldTime/30)}s`;
-    } else if (attractTime > 0) {
-        hudText = `Hút: ${Math.ceil(attractTime/30)}s`;
-    } else if (shieldTime > 0) {
-        hudText = `Bảo vệ: ${Math.ceil(shieldTime/30)}s`;
+checkCollision(){
+    for(let s of snakes){
+        if(s===this||!s.alive) continue;
+        for(let seg of s.body){
+            let dx=this.x-seg.x;
+            let dy=this.y-seg.y;
+for(let i=5;i<s.body.length;i++){
+    let seg=s.body[i];
+    let dx=this.x-seg.x;
+    let dy=this.y-seg.y;
+    if(dx*dx+dy*dy<100){
+        if(this.shield>0){
+            this.shield=0;
+            return;
+        }
+        this.die();
     }
-    
-    document.getElementById("hud").textContent = hudText;
+}
+        }
+    }
 }
 
-/* ================= GAME OVER ================= */
-function gameOver() {
-    clearInterval(gameInterval);
-    
-    // Thêm hiệu ứng game over
-    ctx.fillStyle = "rgba(255, 0, 0, 0.3)";
-    ctx.fillRect(0, 0, canv.width, canv.height);
-    
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 50px Arial";
-    ctx.textAlign = "center";
-    ctx.fillText("GAME OVER", canv.width/2, canv.height/2 - 50);
-    
-    ctx.font = "30px Arial";
-    ctx.fillText(`Điểm: ${score}`, canv.width/2, canv.height/2 + 20);
-    
-    // Lưu điểm
-    const playerName = document.getElementById("playerName").value.trim() || "Người chơi";
-    rankings.push({ name: playerName, score: score });
-    rankings.sort((a, b) => b.score - a.score);
-    rankings = rankings.slice(0, 10);
-    localStorage.setItem("rankings", JSON.stringify(rankings));
-    
-    updateRank();
-    
-    // Tự động reset sau 3 giây
-    setTimeout(() => {
-        resetGame();
-        drawWelcomeScreen();
-    }, 3000);
+botAI(){
+
+    // ===== Tìm mồi gần nhất =====
+    let nearest=null;
+    let dist=Infinity;
+
+    for(let f of foods){
+        let dx=f.x-this.x;
+        let dy=f.y-this.y;
+        let d=dx*dx+dy*dy;
+
+        if(d<dist){
+            dist=d;
+            nearest=f;
+        }
+    }
+
+    if(!nearest) return;
+
+    let targetAngle=Math.atan2(
+        nearest.y-this.y,
+        nearest.x-this.x
+    );
+
+    // ===== Dự đoán vị trí phía trước =====
+    let lookAhead=60;
+
+    let futureX=this.x+Math.cos(targetAngle)*lookAhead;
+    let futureY=this.y+Math.sin(targetAngle)*lookAhead;
+
+    let danger=false;
+
+    // ===== Né biên map =====
+    if(futureX<20 || futureX>WORLD-20 ||
+       futureY<20 || futureY>WORLD-20){
+        danger=true;
+    }
+
+    // ===== Né tường =====
+    for(let w of walls){
+        if(futureX>w.x-10 &&
+           futureX<w.x+w.w+10 &&
+           futureY>w.y-10 &&
+           futureY<w.y+w.h+10){
+            danger=true;
+            break;
+        }
+    }
+
+    if(danger){
+        // Quay ngẫu nhiên khi nguy hiểm
+        this.angle+= (Math.random()-0.5)*2;
+    }else{
+        // Bình thường đuổi mồi
+        this.angle=targetAngle;
+    }
 }
 
-/* ================= CẬP NHẬT BẢNG XẾP HẠNG ================= */
-function updateRank() {
-    const rankList = document.getElementById("rankList");
-    rankList.innerHTML = "";
-    
-    rankings.forEach((r, index) => {
-        const li = document.createElement("li");
-        li.className = "ranking-item";
-        
-        li.innerHTML = `
-            <div class="ranking-position">${index + 1}</div>
-            <div class="ranking-name">${r.name}</div>
-            <div class="ranking-score">${r.score}</div>
-        `;
-        
-        rankList.appendChild(li);
+draw(){
+    if(!this.alive) return;
+
+    ctx.save(); // lưu trạng thái
+
+    ctx.lineWidth=14;
+    ctx.lineCap="round";
+    ctx.strokeStyle=this.color;
+
+    // ===== HIỆU ỨNG =====
+    if(this.shield > 0){
+        ctx.shadowColor = "cyan";
+        ctx.shadowBlur = 25;
+    }
+
+    if(this.ghost > 0){
+        ctx.globalAlpha = 0.6;
+    }
+
+    ctx.beginPath();
+    for(let i=0;i<this.body.length;i++){
+        let p=this.body[i];
+        if(i===0)
+            ctx.moveTo(p.x-camera.x,p.y-camera.y);
+        else
+            ctx.lineTo(p.x-camera.x,p.y-camera.y);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle=this.color;
+    ctx.beginPath();
+    ctx.arc(this.x-camera.x,this.y-camera.y,10,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.restore(); // khôi phục trạng thái
+}
+}
+
+/* ================= FOOD ================= */
+function spawnFood(){
+    if(foods.length>=MAX_FOOD) return;
+
+    let rand=Math.random();
+    let type,size,color,icon=null;
+
+if(rand < 0.55){
+    type="normal"; size=6; color="gold";
+}
+else if(rand < 0.70){
+    type="mega"; size=14; color="violet"; icon="💎";
+}
+else if(rand < 0.80){
+    type="magnet"; size=12; color="cyan"; icon="🧲";
+}
+else if(rand < 0.88){
+    type="shield"; size=12; color="deepskyblue"; icon="🛡";
+}
+else if(rand < 0.95){
+    type="ghost"; size=12; color="purple"; icon="👻";
+}
+else{
+    type="lucky"; size=13; color="lime"; icon="🍀";
+}
+
+    foods.push({
+        x:Math.random()*WORLD,
+        y:Math.random()*WORLD,
+        type,size,color,icon
     });
 }
+
+/* ================= LEADERBOARD ================= */
+function updateLeaderboard(){
+    let board=document.getElementById("leaderboard");
+    let sorted=snakes.filter(s=>s.alive)
+        .sort((a,b)=>b.maxLength-a.maxLength);
+
+    let html="<b>🏆 Leaderboard</b><br>";
+    sorted.forEach((s,i)=>{
+        html+=`${i+1}. ${s.name} (${Math.floor(s.maxLength)})<br>`;
+    });
+    html+="<hr>🔥 High Score: "+(localStorage.getItem("highscore")||0);
+    board.innerHTML=html;
+}
+
+function saveHighScore(score){
+    let hs=localStorage.getItem("highscore")||0;
+    if(score>hs)
+        localStorage.setItem("highscore",Math.floor(score));
+}
+
+/* ================= MINIMAP ================= */
+function drawMiniMap(){
+    const scale=200/WORLD;
+    mctx.fillStyle="#000";
+    mctx.fillRect(0,0,200,200);
+    mctx.strokeStyle="red";
+    mctx.strokeRect(0,0,200,200);
+
+    walls.forEach(w=>{
+        mctx.fillStyle="gray";
+        mctx.fillRect(w.x*scale,w.y*scale,w.w*scale,w.h*scale);
+    });
+
+    snakes.forEach(s=>{
+        if(!s.alive) return;
+        mctx.fillStyle=s===player?"lime":"red";
+        mctx.fillRect(s.x*scale,s.y*scale,4,4);
+    });
+}
+
+/* ================= GAME ================= */
+function startGame(){
+    const level=document.getElementById("difficulty").value;
+    if(level==="easy"){ botSpeed=80; playerSpeed=140; }
+    if(level==="medium"){ botSpeed=120; playerSpeed=120; }
+    if(level==="hard"){ botSpeed=180; playerSpeed=110; }
+
+    document.getElementById("menu").style.display="none";
+    document.getElementById("leaderboard").style.display="block";
+
+    generateWalls(level);
+
+    player=new Snake(
+        document.getElementById("name").value||"Player",
+        WORLD/2,WORLD/2,"lime"
+    );
+
+    snakes=[player];
+
+    for(let i=0;i<5;i++){
+        snakes.push(new Snake(
+            "Boss"+i,
+            Math.random()*WORLD,
+            Math.random()*WORLD,
+            "red",
+            true
+        ));
+    }
+
+    for(let i=0;i<100;i++) spawnFood();
+
+    requestAnimationFrame(gameLoop);
+}
+
+function update(dt){
+    snakes.forEach(s=>s.update(dt));
+    if(Math.random()<0.1) spawnFood();
+
+    camera.x=Math.max(0,Math.min(WORLD-canvas.width,player.x-canvas.width/2));
+    camera.y=Math.max(0,Math.min(WORLD-canvas.height,player.y-canvas.height/2));
+
+    updateLeaderboard();
+}
+
+function draw(){
+    ctx.fillStyle="#111";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    ctx.strokeStyle="red";
+    ctx.lineWidth=10;
+    ctx.strokeRect(-camera.x,-camera.y,WORLD,WORLD);
+
+    walls.forEach(w=>{
+        ctx.fillStyle="gray";
+        ctx.fillRect(w.x-camera.x,w.y-camera.y,w.w,w.h);
+    });
+
+    foods.forEach(f=>{
+        ctx.fillStyle=f.color;
+        ctx.beginPath();
+        ctx.arc(f.x-camera.x,f.y-camera.y,f.size,0,Math.PI*2);
+        ctx.fill();
+        if(f.icon){
+            ctx.fillStyle="white";
+            ctx.font="14px Arial";
+            ctx.fillText(f.icon,
+                f.x-camera.x-6,
+                f.y-camera.y+5
+            );
+        }
+    });
+
+    snakes.forEach(s=>s.draw());
+    drawMiniMap();
+}
+
+let lastTime=0;
+function gameLoop(time){
+    let dt=(time-lastTime)/1000;
+    lastTime=time;
+    update(dt);
+    draw();
+    requestAnimationFrame(gameLoop);
+}
+
+canvas.addEventListener("mousemove",e=>{
+    if(!player) return;
+    let dx=e.clientX-canvas.width/2;
+    let dy=e.clientY-canvas.height/2;
+    player.angle=Math.atan2(dy,dx);
+});
+
+canvas.addEventListener("mousedown",()=>boosting=true);
+canvas.addEventListener("mouseup",()=>boosting=false);
+
 </script>
 </body>
 </html>
